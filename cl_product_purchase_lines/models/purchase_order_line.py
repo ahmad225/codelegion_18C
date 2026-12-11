@@ -63,12 +63,13 @@ class PurchaseOrderLine(models.Model):
     def _cl_get_incoming_action(self, lines):
         """Window action listing ``lines`` with the Incoming Purchases list."""
         list_view = self.env.ref('cl_product_purchase_lines.cl_incoming_po_line_list')
+        form_view = self.env.ref('cl_product_purchase_lines.cl_incoming_po_line_form')
         return {
             'type': 'ir.actions.act_window',
             'name': _("Incoming Purchases"),
             'res_model': 'purchase.order.line',
-            'view_mode': 'list',
-            'views': [(list_view.id, 'list')],
+            'view_mode': 'list,form',
+            'views': [(list_view.id, 'list'), (form_view.id, 'form')],
             'domain': [('id', 'in', lines.ids)],
             'context': {'create': False},
         }

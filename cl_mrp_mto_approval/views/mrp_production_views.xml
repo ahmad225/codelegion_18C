@@ -89,7 +89,8 @@
         <field name="res_model">mrp.production</field>
         <field name="view_mode">list,form,activity</field>
         <field name="search_view_id" ref="mrp.view_mrp_production_filter"/>
-        <field name="domain">[('cl_approval_state', '=', 'pending'), ('state', 'not in', ('done', 'cancel'))]</field>
+        <!-- Sub-assembly orders are approved with their parent: only the parent is listed (MTA-10) -->
+        <field name="domain">[('cl_approval_state', '=', 'pending'), ('cl_approval_parent_id', '=', False), ('state', 'not in', ('done', 'cancel'))]</field>
         <field name="context">{'create': False}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No manufacturing order is waiting for approval.</p>

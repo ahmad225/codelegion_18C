@@ -11,17 +11,22 @@ class ProductProduct(models.Model):
     def _cl_back_in_stock_mail_server(self):
         """Outgoing server for this product's back-in-stock emails.
 
-        The product's own company comes first, then the company of the website
-        the job runs for (the same website Odoo reads the stock from), then the
-        current company: the first one with a usable server wins, so a company
-        without its own server follows the shop's.
+        The product's own company comes first, then the company of the main
+        website (the first one, which the scheduled job also runs for), then
+        the current company: the first one with a usable server wins, so a
+        company without its own server and a product shared by all companies
+        follow the main shop's.
+        The website chosen in the backend is deliberately ignored: running the
+        job by hand after switching website in Website settings must not send
+        the emails of shared products through another company's server.
         An archived server is skipped: Odoo refuses to send through it, and
         the customer would be dropped from the waiting list without an email.
         """
         self.ensure_one()
+        main_website = self.env['website'].sudo().search([], limit=1)
         companies = (
             self.company_id
-            | self.env['website'].get_current_website().company_id
+            | main_website.company_id
             | self.env.company
         ).sudo()
         servers = companies.mapped('cl_back_in_stock_mail_server_id')

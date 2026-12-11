@@ -33,7 +33,7 @@ class AccountMove(models.Model):
         self.check_access('read')
         partial = self.env['account.partial.reconcile'].sudo().browse(partial_id).exists()
         if not partial:
-            return {'message': _(
+            return {'gone': True, 'message': _(
                 "This reconciliation has already been removed. Confirm to "
                 "refresh the document.")}
         document = self.sudo()
@@ -54,3 +54,12 @@ class AccountMove(models.Model):
             amount=currency.format(amount) if currency else amount,
             document=document._cl_unreconcile_label(),
         )}
+
+    def js_remove_outstanding_partial(self, partial_id):
+        """Removing a reconciliation that is already gone (removed in another
+        tab, or by a colleague) only refreshes the document instead of failing
+        with a "record does not exist" error."""
+        self.ensure_one()
+        if not self.env['account.partial.reconcile'].browse(partial_id).exists():
+            return True
+        return super().js_remove_outstanding_partial(partial_id)

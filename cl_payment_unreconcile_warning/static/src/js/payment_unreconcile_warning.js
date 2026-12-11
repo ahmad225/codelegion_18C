@@ -27,6 +27,7 @@ patch(AccountPaymentField.prototype, {
         this.popover.close();
         const { resModel, resId } = this.props.record;
         let message = _t("Are you sure you want to remove this reconciliation?");
+        let gone = false;
         if (resId) {
             try {
                 const result = await this.orm.call(
@@ -35,6 +36,7 @@ patch(AccountPaymentField.prototype, {
                     [[resId], partialId]
                 );
                 message = (result && result.message) || message;
+                gone = Boolean(result && result.gone);
             } catch {
                 // Keep the generic question: the wording must never block the action.
             }
@@ -44,7 +46,11 @@ patch(AccountPaymentField.prototype, {
             body: message,
             confirmLabel: _t("Unreconcile"),
             cancelLabel: _t("Keep it"),
-            confirm: () => super.removeMoveReconcile(moveId, partialId),
+            // Already removed elsewhere: only refresh what is on screen.
+            confirm: () =>
+                gone
+                    ? this.props.record.model.root.load()
+                    : super.removeMoveReconcile(moveId, partialId),
             cancel: () => {},
         });
     },

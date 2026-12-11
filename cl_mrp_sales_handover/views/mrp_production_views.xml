@@ -28,7 +28,7 @@
                 <widget name="web_ribbon" title="Handed Over" bg_color="text-bg-success"
                         invisible="not cl_handed_over"/>
             </xpath>
-            <xpath expr="//field[@name='date_finished'][@string='Scheduled End']" position="after">
+            <xpath expr="//group/field[@name='date_finished']" position="after">
                 <field name="cl_event_date" invisible="not cl_event_date"
                        decoration-danger="cl_event_at_risk" decoration-bf="cl_event_at_risk"/>
                 <field name="cl_event_note" invisible="not cl_event_note"/>

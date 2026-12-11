@@ -30,6 +30,18 @@ class TestUnreconcileWarning(AccountTestInvoicingCommon):
     def test_message_when_partial_missing(self):
         res = self.invoice.cl_unreconcile_warning_message(999999999)
         self.assertIn('already been removed', res['message'])
+        self.assertTrue(res['gone'])
+
+    def test_remove_partial_removed_in_another_tab(self):
+        """The second tab confirms the removal of a match that is already
+        gone: nothing fails and the invoice stays unpaid (PUW-05)."""
+        self._pay(self.invoice)
+        partial = self._partials(self.invoice)
+        partial_id = partial.id
+        self.invoice.js_remove_outstanding_partial(partial_id)
+        self.assertFalse(self._partials(self.invoice))
+        self.assertTrue(self.invoice.js_remove_outstanding_partial(partial_id))
+        self.assertEqual(self.invoice.payment_state, 'not_paid')
 
     def test_message_names_payment_and_document(self):
         payment = self._pay(self.invoice)

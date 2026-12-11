@@ -94,6 +94,23 @@ class TestBackInStockServer(TransactionCase):
             self.assertEqual(mail.mail_server_id, server, email)
         self.assertFalse((shared + product_b + product_c).stock_notification_partner_ids)
 
+    def test_shared_product_ignores_the_website_chosen_in_the_backend(self):
+        """Running the job by hand after switching to the second company's
+        website must still send shared products through the main server (BIS-06)."""
+        company_b = self.env['res.company'].create({'name': 'CL Second Company'})
+        server_b = self.env['ir.mail_server'].create({
+            'name': 'Second SMTP', 'smtp_host': 'smtp.second.example'})
+        company_b.cl_back_in_stock_mail_server_id = server_b
+        website_b = self.env['website'].create({'name': 'Second Shop', 'company_id': company_b.id})
+        shared = self._waiting_product('shared-b@example.com')
+        product_b = self._waiting_product('only-b@example.com', company_id=company_b.id)
+        self.env['product.product'].with_context(
+            website_id=website_b.id, allowed_company_ids=[company_b.id, self.company.id],
+        )._send_availability_email()
+        self.assertEqual(self._mails_to('shared-b@example.com').mail_server_id, self.server)
+        self.assertEqual(self._mails_to('only-b@example.com').mail_server_id, server_b)
+        self.assertFalse((shared + product_b).stock_notification_partner_ids)
+
     def test_sold_out_untouched_outside_the_job(self):
         product = self._waiting_product('shopper@example.com')
         self.assertFalse(product._is_sold_out())

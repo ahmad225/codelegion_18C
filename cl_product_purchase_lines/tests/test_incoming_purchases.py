@@ -132,7 +132,8 @@ class TestIncomingPurchases(TransactionCase):
         self.assertEqual(action['res_model'], 'purchase.order.line')
         self.assertEqual(action['domain'], [('id', 'in', po.order_line.ids)])
         list_view = self.env.ref('cl_product_purchase_lines.cl_incoming_po_line_list')
-        self.assertEqual(action['views'], [(list_view.id, 'list')])
+        form_view = self.env.ref('cl_product_purchase_lines.cl_incoming_po_line_form')
+        self.assertEqual(action['views'], [(list_view.id, 'list'), (form_view.id, 'form')])
         tmpl_action = self.product.product_tmpl_id.action_cl_view_incoming_po_lines()
         self.assertEqual(tmpl_action['domain'], [('id', 'in', po.order_line.ids)])
 

@@ -6,6 +6,7 @@ from odoo import _, fields, models
 from odoo.exceptions import AccessError, UserError
 
 COORDINATOR_GROUP = 'cl_mrp_mto_approval.group_cl_mto_coordinator'
+VIEWER_GROUP = 'cl_mrp_mto_approval.group_cl_mto_sale_viewer'
 APPROVAL_ACTIVITY = 'cl_mrp_mto_approval.mail_act_cl_mto_approval'
 BLOCKED_STATES = ('pending', 'rejected')
 # Only coordinators (or the system) may change these.
@@ -48,6 +49,14 @@ class MrpProduction(models.Model):
         if not self._cl_is_coordinator():
             raise AccessError(_("Only a Manufacturing Coordinator or an administrator can approve or "
                                 "reject make-to-order manufacturing orders."))
+
+    def _cl_check_viewer_write(self):
+        """Header buttons of a manufacturing order mostly change its stock
+        moves and work orders, never the order itself, so the record rule that
+        makes it read-only for viewers does not stop them. Ask the same
+        question as a write would."""
+        if not self.env.su and self.env.user.has_group(VIEWER_GROUP):
+            self.check_access('write')
 
     def _cl_check_approved(self):
         blocked = self.filtered(lambda p: p.cl_approval_state in BLOCKED_STATES)
@@ -146,16 +155,48 @@ class MrpProduction(models.Model):
     # ------------------------------------------------------------------
 
     def button_plan(self):
+        self._cl_check_viewer_write()
         self._cl_check_approved()
         return super().button_plan()
 
     def action_start(self):
+        self._cl_check_viewer_write()
         self._cl_check_approved()
         return super().action_start()
 
     def button_mark_done(self):
+        self._cl_check_viewer_write()
         self._cl_check_approved()
         return super().button_mark_done()
+
+    # Read-only viewers: refused like a write (MTA-09).
+    def action_confirm(self):
+        self._cl_check_viewer_write()
+        return super().action_confirm()
+
+    def action_cancel(self):
+        self._cl_check_viewer_write()
+        return super().action_cancel()
+
+    def action_assign(self):
+        self._cl_check_viewer_write()
+        return super().action_assign()
+
+    def do_unreserve(self):
+        self._cl_check_viewer_write()
+        return super().do_unreserve()
+
+    def button_unplan(self):
+        self._cl_check_viewer_write()
+        return super().button_unplan()
+
+    def button_scrap(self):
+        self._cl_check_viewer_write()
+        return super().button_scrap()
+
+    def action_toggle_is_locked(self):
+        self._cl_check_viewer_write()
+        return super().action_toggle_is_locked()
 
     def _post_inventory(self, cancel_backorder=False):
         # Last line of defence: nothing is consumed or produced before approval.

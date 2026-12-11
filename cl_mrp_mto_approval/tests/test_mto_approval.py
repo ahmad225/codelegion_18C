@@ -2,6 +2,8 @@
 # Copyright (C) Code Legion (<https://thecodelegion.com>).
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0).
 
+from ast import literal_eval
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, TransactionCase, tagged
 
@@ -158,6 +160,12 @@ class TestMtoApproval(TransactionCase):
         self.assertFalse(self._approval_activities(child))
         with self.assertRaises(UserError):
             child.with_user(self.mrp_user).action_start()
+
+        # The To Approve menu lists the parent only (MTA-10).
+        action = self.env.ref('cl_mrp_mto_approval.action_cl_mto_productions_to_approve')
+        listed = self.env['mrp.production'].search(literal_eval(action.domain))
+        self.assertIn(parent, listed)
+        self.assertNotIn(child, listed)
 
         parent.with_user(self.coordinator).action_cl_approve()
         self.assertEqual(child.cl_approval_state, 'approved')
@@ -338,6 +346,12 @@ class TestMtoApproval(TransactionCase):
             own_mo.with_user(self.salesman).check_access('unlink')
         with self.assertRaises(AccessError):
             own_mo.with_user(self.salesman).check_access('create')
+        # Header buttons change moves, not the order: refused all the same (MTA-09).
+        for method in ('action_cancel', 'action_assign', 'do_unreserve', 'button_plan',
+                       'button_unplan', 'action_toggle_is_locked', 'button_scrap'):
+            with self.subTest(method=method), self.assertRaises(AccessError):
+                getattr(own_mo.with_user(self.salesman), method)()
+        self.assertNotEqual(own_mo.state, 'cancel')
 
         # Reading is not restricted: screens salespeople use (the Forecast report of a
         # product) read the names of manufacturing orders that are not theirs.
