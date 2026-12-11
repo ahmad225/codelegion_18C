@@ -9,6 +9,6 @@ class DeliveryCarrier(models.Model):
     _inherit = 'delivery.carrier'
 
     cl_handover_collection = fields.Boolean(
-        string='Customer Collection',
+        string='Ready-for-Collection Emails',
         help='The customer collects the goods. When the delivery order is ready the '
              'customer gets a "Ready for Collection" email, then reminders until collected.')

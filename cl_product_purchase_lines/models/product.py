@@ -17,7 +17,7 @@ class ProductProduct(models.Model):
         'purchase.order.line', string='Incoming Purchases',
         compute='_compute_cl_incoming_po_lines', groups=_GROUPS)
     cl_incoming_po_line_count = fields.Integer(
-        string='Incoming', compute='_compute_cl_incoming_po_lines', groups=_GROUPS)
+        string='Incoming Purchase Lines', compute='_compute_cl_incoming_po_lines', groups=_GROUPS)
 
     @api.depends_context('company', 'allowed_company_ids')
     def _compute_cl_incoming_po_lines(self):
@@ -41,7 +41,7 @@ class ProductTemplate(models.Model):
         'purchase.order.line', string='Incoming Purchases',
         compute='_compute_cl_incoming_po_lines', groups=_GROUPS)
     cl_incoming_po_line_count = fields.Integer(
-        string='Incoming', compute='_compute_cl_incoming_po_lines', groups=_GROUPS)
+        string='Incoming Purchase Lines', compute='_compute_cl_incoming_po_lines', groups=_GROUPS)
 
     @api.depends_context('company', 'allowed_company_ids')
     def _compute_cl_incoming_po_lines(self):

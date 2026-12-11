@@ -31,12 +31,14 @@ class TestInvoiceSendRecipient(AccountTestInvoicingCommon):
         ], order='id desc', limit=1)
 
     def _send_with_wizard(self, invoice, recipients=None):
-        vals = {}
+        # As Odoo's own tests do: email explicitly, and the fallback PDF since
+        # the test server cannot render one.
+        vals = {'sending_methods': ['email']}
         if recipients is not None:
             vals['mail_partner_ids'] = [Command.set(recipients.ids)]
         wizard = self.env['account.move.send.wizard'].with_context(
             active_model='account.move', active_ids=invoice.ids).create(vals)
-        wizard.action_send_and_print()
+        wizard.action_send_and_print(allow_fallback_pdf=True)
         email = self._last_email(invoice)
         self.assertTrue(email, "Sending should post the invoice email")
         return email.notified_partner_ids
@@ -74,7 +76,8 @@ class TestInvoiceSendRecipient(AccountTestInvoicingCommon):
     def test_sending_engine_without_wizard_is_covered(self):
         """Batch sending and automatic flows call the engine directly."""
         self.company.cl_invoice_email_skip_followers = True
-        self.env['account.move.send']._generate_and_send_invoices(self.invoice)
+        self.env['account.move.send']._generate_and_send_invoices(
+            self.invoice, sending_methods={'email'}, allow_fallback_pdf=True)
         self.assertEqual(self._last_email(self.invoice).notified_partner_ids, self.customer)
 
     def test_chatter_messages_still_reach_followers(self):

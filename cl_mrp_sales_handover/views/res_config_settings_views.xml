@@ -26,7 +26,7 @@
                         <field name="cl_handover_event_date"/>
                     </setting>
                     <setting id="cl_handover_collection_email" company_dependent="1"
-                             help="Email the customer when a delivery order with a Customer Collection delivery method is ready, then remind them.">
+                             help="Email the customer when a delivery order whose delivery method has &quot;Ready-for-Collection Emails&quot; ticked is ready, then remind them.">
                         <field name="cl_handover_collection_email"/>
                         <div class="content-group mt8" invisible="not cl_handover_collection_email">
                             <div>

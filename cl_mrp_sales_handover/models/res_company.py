@@ -32,8 +32,8 @@ class ResCompany(models.Model):
              'their manufacturing orders.')
     cl_handover_collection_email = fields.Boolean(
         string='Ready for Collection Email', default=True,
-        help='Email the customer when the delivery order of an order with a '
-             '"Customer Collection" delivery method is ready.')
+        help='Email the customer when a delivery order is ready and its delivery '
+             'method has "Ready-for-Collection Emails" ticked.')
     cl_handover_reminder_days = fields.Integer(
         string='Reminder Interval (days)', default=3,
         help='Days between the Ready for Collection email and each reminder.')

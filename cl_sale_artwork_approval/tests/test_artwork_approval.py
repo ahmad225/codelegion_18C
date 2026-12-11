@@ -154,6 +154,34 @@ class TestArtworkApproval(TransactionCase):
             ('res_model', '=', 'cl.artwork'), ('res_id', '=', artwork.id), ('res_field', '=', False)])
         self.assertEqual(len(proofs), 2, "Every submitted proof is kept in the chatter.")
 
+    def test_designer_limits(self):
+        """AA-02: a designer without sales rights changes only the proof and
+        the designer notes of their own artwork; a designer who is also a
+        sales user keeps the full access of a sales user."""
+        order = self._order(self.customer, self.mug)
+        artwork = self._artwork(order, self.mug)
+        artwork.with_user(self.salesman).action_cl_send_to_designer()
+        mine = artwork.with_user(self.designer)
+        self.assertFalse(mine.cl_is_sales_user)
+        for vals in ({'name': 'Renamed'}, {'partner_id': self.other_customer.id},
+                     {'cl_designer_id': self.designer_2.id}):
+            with self.subTest(vals=vals), self.assertRaises(UserError):
+                mine.write(vals)
+        mine.write({'cl_designer_note': 'Vector version on its way.'})
+        # Another designer may read it but not change it.
+        theirs = artwork.with_user(self.designer_2)
+        self.assertEqual(theirs.cl_designer_note, 'Vector version on its way.')
+        with self.assertRaises(AccessError):
+            theirs.write({'cl_designer_note': 'Not mine to change.'})
+        # A designer with sales rights is a sales user first.
+        both = self.env['res.users'].with_context(no_reset_password=True).create({
+            'name': 'Designing Salesman', 'login': 'cl_art_both',
+            'groups_id': [(6, 0, [
+                self.env.ref('cl_sale_artwork_approval.group_cl_artwork_designer').id,
+                self.env.ref('sales_team.group_sale_salesman').id])]})
+        artwork.with_user(both).write({'name': 'Front logo v2', 'cl_designer_note': 'Checked.'})
+        self.assertEqual(artwork.name, 'Front logo v2')
+
     def test_approve(self):
         order = self._order(self.customer, self.mug)
         artwork = self._artwork(order, self.mug)

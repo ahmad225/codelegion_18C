@@ -96,7 +96,9 @@ class TestCustomerStatement(StatementCommon, AccountTestInvoicingCommon):
             'date_from': date(2026, 1, 1),
             'date_to': date(2026, 2, 28),
         })
-        action = wizard.action_print()
+        # discard_logo_check: on a new database Odoo first offers the document
+        # layout configurator instead of the report itself.
+        action = wizard.with_context(discard_logo_check=True).action_print()
         self.assertEqual(action['data']['partner_ids'], self.customer.ids)
         report_model = self.env['report.cl_customer_statement.report_customer_statement']
         values = report_model._get_report_values(None, data=action['data'])

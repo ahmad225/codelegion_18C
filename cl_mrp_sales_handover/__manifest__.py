@@ -32,7 +32,7 @@ informed at every step, without phone calls between factory and sales.
   are shown on its manufacturing orders (also sub-assemblies, at any level) and in
   their list,
   with a warning when production is planned to finish after the event.
-* Ready for Collection: tick "Customer Collection" on a delivery method. When the
+* Ready for Collection: tick "Ready-for-Collection Emails" on a delivery method. When the
   customer's delivery order is ready (all goods reserved, previous steps done),
   the customer gets a "Ready for Collection" email, once per delivery order and
   once per backorder, sent in the name of the salesperson.
@@ -57,7 +57,7 @@ Behaves well:
     'author': 'Code Legion',
     'website': 'https://thecodelegion.com',
     'category': 'Manufacturing/Manufacturing',
-    'version': '18.0.1.0.3',
+    'version': '18.0.1.0.4',
     'license': 'LGPL-3',
     'depends': ['sale_mrp', 'stock_delivery'],
     'data': [

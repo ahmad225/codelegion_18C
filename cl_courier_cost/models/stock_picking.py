@@ -20,7 +20,7 @@ class StockPicking(models.Model):
     cl_courier_cost_ids = fields.One2many(
         'cl.courier.cost', 'cl_picking_id', string='Courier Cost Logs', groups=USER_GROUP)
     cl_courier_cost_count = fields.Integer(
-        string='Courier Cost Logs', compute='_compute_cl_courier_cost_count', groups=USER_GROUP)
+        string='Courier Cost Log Count', compute='_compute_cl_courier_cost_count', groups=USER_GROUP)
 
     def _compute_cl_courier_cost_count(self):
         counts = dict(self.env['cl.courier.cost']._read_group(

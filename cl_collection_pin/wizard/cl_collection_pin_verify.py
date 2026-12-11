@@ -23,7 +23,7 @@ class ClCollectionPinVerify(models.TransientModel):
         string='Transfers to Validate', readonly=True)
     cl_order_id = fields.Many2one(related='cl_picking_id.sale_id', string='Sales Order')
     cl_partner_id = fields.Many2one(related='cl_picking_id.partner_id', string='Customer')
-    cl_pin_state = fields.Selection(related='cl_picking_id.sale_id.cl_pin_state')
+    cl_pin_state = fields.Selection(related='cl_picking_id.sale_id.cl_pin_state', string='PIN Status')
     cl_attempts_left = fields.Integer(
         string='Attempts Left', compute='_compute_cl_attempts_left', compute_sudo=True)
     cl_pin = fields.Char(string='Collection PIN', help="The PIN the customer received by email.")
